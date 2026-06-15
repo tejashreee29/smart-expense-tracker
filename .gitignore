@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environments
+venv/
+ENV/
+env/
+.env
+
+# Database
+database/expense_tracker.db
+
+# OS files
+.DS_Store
+Thumbs.db

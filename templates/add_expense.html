@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Add Expense - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="mb-4 d-flex align-items-center">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-premium-secondary btn-sm me-3">
+                <i class="bi bi-chevron-left"></i> Back
+            </a>
+            <div>
+                <h1 class="h3 mb-0">Record New Expense</h1>
+                <p class="text-muted mb-0">Add a transaction to your ledger</p>
+            </div>
+        </div>
+
+        <div class="glass-card p-4 shadow-sm">
+            <form action="{{ url_for('add_expense') }}" method="POST" class="needs-validation" novalidate>
+                <!-- Amount Field -->
+                <div class="mb-3">
+                    <label for="amount" class="form-label form-label-custom">Amount ({{ current_user.currency | currency_symbol }}) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                            <i class="bi bi-currency-dollar"></i>
+                        </span>
+                        <input type="number" 
+                               step="0.01" 
+                               min="0.01" 
+                               class="form-control form-control-custom border-start-0" 
+                               id="amount" 
+                               name="amount" 
+                               placeholder="0.00" 
+                               required>
+                        <div class="invalid-feedback">Please enter a valid amount greater than 0.</div>
+                    </div>
+                </div>
+
+                <!-- Category Field -->
+                <div class="mb-3">
+                    <label for="category" class="form-label form-label-custom">Category <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                            <i class="bi bi-tag"></i>
+                        </span>
+                        <select class="form-select form-control-custom border-start-0" id="category" name="category" required>
+                            <option value="" disabled selected>Select category...</option>
+                            {% for cat in predefined_categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">Please select a category.</div>
+                    </div>
+                </div>
+
+                <!-- Date Field -->
+                <div class="mb-3">
+                    <label for="expense_date" class="form-label form-label-custom">Date <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                            <i class="bi bi-calendar3"></i>
+                        </span>
+                        <input type="date" 
+                               class="form-control form-control-custom border-start-0" 
+                               id="expense_date" 
+                               name="expense_date" 
+                               value="{{ default_date }}"
+                               required>
+                        <div class="invalid-feedback">Please select a valid transaction date.</div>
+                    </div>
+                </div>
+
+                <!-- Description Field -->
+                <div class="mb-4">
+                    <label for="description" class="form-label form-label-custom">Description (Optional)</label>
+                    <div class="input-group">
+                        <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                            <i class="bi bi-card-text"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control form-control-custom border-start-0" 
+                               id="description" 
+                               name="description" 
+                               placeholder="e.g. Weekly grocery shopping" 
+                               maxlength="200">
+                    </div>
+                    <div class="form-text text-muted mt-2">Maximum 200 characters.</div>
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-premium-secondary flex-grow-1">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-premium flex-grow-1">
+                        <i class="bi bi-check-circle me-1"></i> Save Transaction
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Bootstrap validation script
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}

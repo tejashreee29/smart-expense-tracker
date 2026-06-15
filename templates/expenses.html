@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Expense History - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h1 class="mb-1">Transactions</h1>
+        <p class="text-muted mb-0">Search, filter, and sort through all your recorded expenses</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('add_expense') }}" class="btn btn-premium">
+            <i class="bi bi-plus-lg me-1"></i> Record Expense
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filtering Panel -->
+<div class="glass-card p-4 mb-4">
+    <h5 class="mb-3"><i class="bi bi-funnel me-2 text-primary"></i>Filters & Search</h5>
+    <form method="GET" action="{{ url_for('expenses_history') }}" class="row g-3">
+        <!-- Search input -->
+        <div class="col-md-4">
+            <label for="search" class="form-label form-label-custom">Description Search</label>
+            <div class="input-group">
+                <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" 
+                       id="search" 
+                       name="search" 
+                       class="form-control form-control-custom border-start-0" 
+                       placeholder="Search description..." 
+                       value="{{ search or '' }}">
+            </div>
+        </div>
+
+        <!-- Category filter -->
+        <div class="col-md-3">
+            <label for="category" class="form-label form-label-custom">Category</label>
+            <div class="input-group">
+                <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                    <i class="bi bi-tag"></i>
+                </span>
+                <select id="category" name="category" class="form-select form-control-custom border-start-0">
+                    <option value="">All Categories</option>
+                    {% for cat in predefined_categories %}
+                        <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Start Date -->
+        <div class="col-md-2.5 col-sm-6 col-md-2">
+            <label for="start_date" class="form-label form-label-custom">Start Date</label>
+            <input type="date" 
+                   id="start_date" 
+                   name="start_date" 
+                   class="form-control form-control-custom" 
+                   value="{{ start_date or '' }}">
+        </div>
+
+        <!-- End Date -->
+        <div class="col-md-2.5 col-sm-6 col-md-2">
+            <label for="end_date" class="form-label form-label-custom">End Date</label>
+            <input type="date" 
+                   id="end_date" 
+                   name="end_date" 
+                   class="form-control form-control-custom" 
+                   value="{{ end_date or '' }}">
+        </div>
+
+        <!-- Sort By -->
+        <div class="col-sm-6 col-md-2.5 col-lg-3">
+            <label for="sort_by" class="form-label form-label-custom">Sort By</label>
+            <div class="input-group">
+                <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                    <i class="bi bi-arrow-down-up"></i>
+                </span>
+                <select id="sort_by" name="sort_by" class="form-select form-control-custom border-start-0">
+                    <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Date</option>
+                    <option value="amount" {% if sort_by == 'amount' %}selected{% endif %}>Amount</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Sort Order -->
+        <div class="col-sm-6 col-md-2.5 col-lg-3">
+            <label for="sort_order" class="form-label form-label-custom">Direction</label>
+            <div class="input-group">
+                <span class="input-group-text form-control-custom bg-transparent border-end-0 text-secondary">
+                    <i class="bi bi-sort-alpha-down"></i>
+                </span>
+                <select id="sort_order" name="sort_order" class="form-select form-control-custom border-start-0">
+                    <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>Descending</option>
+                    <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Ascending</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-12 d-flex justify-content-end gap-2 mt-4">
+            <a href="{{ url_for('expenses_history') }}" class="btn btn-premium-secondary">
+                <i class="bi bi-x-circle me-1"></i> Clear Filters
+            </a>
+            <button type="submit" class="btn btn-premium">
+                <i class="bi bi-filter me-1"></i> Apply Filters
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Transactions Table -->
+<div class="glass-card p-4">
+    {% if expenses %}
+    <div class="table-responsive table-responsive-custom mb-4">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.expense_date.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <span class="badge badge-category badge-{{ expense.category }}">
+                            {{ expense.category }}
+                        </span>
+                    </td>
+                    <td class="text-truncate" style="max-width: 300px;">{{ expense.description or 'No description' }}</td>
+                    <td class="text-end font-monospace fw-semibold text-light">{{ expense.amount | format_currency(current_user.currency) }}</td>
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ url_for('edit_expense', expense_id=expense.id) }}" class="btn btn-outline-light border-0" title="Edit">
+                                <i class="bi bi-pencil-square text-primary"></i>
+                            </a>
+                            <form action="{{ url_for('delete_expense', expense_id=expense.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this expense record?');">
+                                <button type="submit" class="btn btn-outline-light border-0" title="Delete">
+                                    <i class="bi bi-trash text-danger"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Navigation -->
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Transaction pagination" class="d-flex justify-content-between align-items-center">
+        <div class="text-muted small">
+            Showing records {{ (pagination.page - 1) * pagination.per_page + 1 }} to 
+            {{ [pagination.page * pagination.per_page, pagination.total]|min }} of {{ pagination.total }}
+        </div>
+        <ul class="pagination pagination-custom mb-0">
+            <!-- Previous Button -->
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                <a class="page-link" 
+                   href="{{ url_for('expenses_history', page=pagination.prev_num, category=category_filter, start_date=start_date, end_date=end_date, search=search, sort_by=sort_by, sort_order=sort_order) if pagination.has_prev else '#' }}" 
+                   aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Page Numbers -->
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('expenses_history', page=page_num, category=category_filter, start_date=start_date, end_date=end_date, search=search, sort_by=sort_by, sort_order=sort_order) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+
+            <!-- Next Button -->
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                <a class="page-link" 
+                   href="{{ url_for('expenses_history', page=pagination.next_num, category=category_filter, start_date=start_date, end_date=end_date, search=search, sort_by=sort_by, sort_order=sort_order) if pagination.has_next else '#' }}" 
+                   aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-filter-square display-4 text-muted opacity-30 mb-3 d-block"></i>
+        <p class="text-muted mb-0">No transaction records found matching your filters.</p>
+        <a href="{{ url_for('expenses_history') }}" class="text-primary text-decoration-none small mt-2 d-inline-block">Clear all filters</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
